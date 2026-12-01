@@ -77,11 +77,6 @@
 | `PUBLIC_TRAFFIC_WEBHOOK_URL` | No       | —                            | Teams webhook URL for visitor notifications (marketing site)                                                                                                                                                        |
 | `PUBLIC_LEAD_WEBHOOK_URL`    | No       | —                            | Teams webhook URL for new lead notifications (marketing site)                                                                                                                                                       |
 | `GEO_LOOKUP_URL`             | No       | —                            | Visitor geolocation endpoint; default `https://ip-api.com/json/`. Must be HTTPS (plaintext is refused); only called after consent, and only the city/region/country fields are requested                              |
-| `JSM_DOMAIN`                 | No       | —                            | JSM domain for auto-ticket creation from web leads                                                                                                                                                                  |
-| `JSM_EMAIL`                  | No       | —                            | JSM user email for API auth                                                                                                                                                                                         |
-| `JSM_API_TOKEN`              | No       | —                            | JSM API token                                                                                                                                                                                                       |
-| `JSM_SERVICEDESK_ID`         | No       | —                            | JSM service desk ID                                                                                                                                                                                                 |
-| `JSM_REQUEST_TYPE_ID`        | No       | —                            | JSM request type ID                                                                                                                                                                                                 |
 | `STRIPE_SECRET_KEY`          | No       | —                            | Stripe secret key for API calls and sync endpoint                                                                                                                                                                   |
 | `STRIPE_WEBHOOK_SECRET`      | No       | —                            | Stripe webhook signing secret for signature verification                                                                                                                                                            |
 | `REDIS_URL`                  | No       | —                            | Redis URL for caching, idempotency, and BullMQ (required in production)                                                                                                                                             |
@@ -95,7 +90,6 @@
 | `RLS_READS_ENABLED`          | No       | —                            | Comma-separated module keys that use the user-scoped (RLS) Supabase client for reads (see `docs/RLS-rollout.md`)                                                                                                    |
 | `RLS_WRITES_ENABLED`         | No       | —                            | Comma-separated module keys that use the user-scoped (RLS) client for writes                                                                                                                                        |
 | `JIRA_WEBHOOK_SECRET`        | No       | —                            | Jira webhook secret for HMAC signature verification                                                                                                                                                                 |
-| `JSM_WEBHOOK_SECRET`         | No       | —                            | JSM webhook secret for HMAC signature verification                                                                                                                                                                  |
 | `MFA_ENFORCEMENT_ENABLED`    | No       | `false`                      | When `true`, an `aal1` session that has a verified TOTP factor is rejected with `403 MFA_REQUIRED` on non-`/auth/*` routes. **`admin`/`super_admin` sessions are enforced even when this is unset/false** (SEC-P2-005). Users without a factor are never blocked. Requires MFA enabled on the Supabase project. |
 | `FIELD_ENCRYPTION_KEY`       | No       | —                            | AES-256-GCM key (64-char hex or base64, 32 bytes) for encrypted PII fields (`profiles.encrypted_pii`) and outbound webhook signing secrets (`webhook_endpoints.secret`). Profile reads decrypt the PII column as the source of truth (SEC-P2-002); run `scripts/backfill-profile-pii.mjs` so existing rows have an encrypted copy. Required in production; falls back to a dev `plain:` marker when unset. Also read by the worker to decrypt signing secrets. |
 | `METRICS_TOKEN`              | Prod     | —                            | Shared bearer token for `GET /metrics` and the Prometheus scrape. **Required in deployed environments** (an empty token makes the API return 404, the scrape fail, and `MCTServiceDown` false-fire); the prod deploy fails closed when empty, dev warns.                                                                                                                          |
@@ -120,9 +114,6 @@
 | `JIRA_BASE_URL`             | No       | —                            | Jira instance base URL                                                          |
 | `JIRA_EMAIL`                | No       | —                            | Jira user email                                                                 |
 | `JIRA_API_TOKEN`            | No       | —                            | Jira API token                                                                  |
-| `JSM_BASE_URL`              | No       | —                            | Jira Service Management base URL                                                |
-| `JSM_EMAIL`                 | No       | —                            | JSM user email                                                                  |
-| `JSM_API_TOKEN`             | No       | —                            | JSM API token                                                                   |
 | `M365_TENANT_ID`            | No       | —                            | Microsoft 365 tenant ID                                                         |
 | `M365_CLIENT_ID`            | No       | —                            | Microsoft 365 app client ID                                                     |
 | `M365_CLIENT_SECRET`        | No       | —                            | Microsoft 365 app client secret                                                 |
@@ -293,20 +284,21 @@ Delivery health: each subscription send is counted in
 service reports gone (HTTP 404/410) are soft-revoked and counted in
 `worker_push_subscriptions_revoked_total`.
 
-## Jira / JSM Integration
+## Jira Integration
 
-Full documentation in [`docs/JIRA_JSM_INTEGRATION.md`](JIRA_JSM_INTEGRATION.md).
+Jira (`JIRA_*`) remains live. JSM was retired on 2026-12-01; see
+[`docs/JSM_RETIREMENT.md`](JSM_RETIREMENT.md) and the historical
+[`docs/JIRA_JSM_INTEGRATION.md`](JIRA_JSM_INTEGRATION.md).
 
 ### Webhook endpoints
 
 | Endpoint                     | Source | Action                                                    |
 | ---------------------------- | ------ | --------------------------------------------------------- |
 | `POST /api/v1/webhooks/jira` | Jira   | Syncs `project_tasks` status by `external_jira_issue_key` |
-| `POST /api/v1/webhooks/jsm`  | JSM    | Syncs `tickets` status by `external_jsm_issue_key`        |
 
 ### Sync fields
 
-| Table           | Jira/JSM Field                   | MCT Column |
+| Table           | Jira Field                       | MCT Column |
 | --------------- | -------------------------------- | ---------- |
 | `project_tasks` | `external_jira_issue_key`        | PKEY       |
 | `project_tasks` | `issuetype.name` → `issue_type`  |
@@ -315,9 +307,6 @@ Full documentation in [`docs/JIRA_JSM_INTEGRATION.md`](JIRA_JSM_INTEGRATION.md).
 | `project_tasks` | `parent.key` → `epic_key`        |
 | `project_tasks` | `resolution.name` → `resolution` |
 | `project_tasks` | `customfield_10007` → `sprint`   |
-| `tickets`       | `external_jsm_issue_key`         | PKEY       |
-| `tickets`       | `labels[]` → `labels`            |
-| `tickets`       | `resolution.name` → `resolution` |
 
 ## Billing & Stripe
 

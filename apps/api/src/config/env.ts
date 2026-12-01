@@ -95,11 +95,6 @@ const envSchema = z.object({
         "GEO_LOOKUP_URL must be an HTTPS URL — visitor IPs are never sent over plaintext HTTP",
     })
     .optional(),
-  JSM_DOMAIN: z.string().optional(),
-  JSM_EMAIL: z.string().optional(),
-  JSM_API_TOKEN: z.string().optional(),
-  JSM_SERVICEDESK_ID: z.string().optional(),
-  JSM_REQUEST_TYPE_ID: z.string().optional(),
   ...redisEnvShape,
   // ARCH-P2-004: the API producer only speaks BullMQ (`lib/task-producer.ts`),
   // while the worker's consumer backend is its own setting. Both processes
@@ -111,7 +106,6 @@ const envSchema = z.object({
   // very large accounts instead of changing code.
   STRIPE_SYNC_MAX_PAGES: z.coerce.number().int().positive().max(100).optional(),
   JIRA_WEBHOOK_SECRET: z.string().optional(),
-  JSM_WEBHOOK_SECRET: z.string().optional(),
   // Shared clientState validated on inbound M365 change notifications. This is
   // the only M365 webhook credential (Graph does not HMAC-sign payloads); see
   // routes/webhooks.ts. There is intentionally no M365_WEBHOOK_SECRET.

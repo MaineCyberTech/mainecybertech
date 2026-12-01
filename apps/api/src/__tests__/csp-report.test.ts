@@ -27,7 +27,6 @@ jest.mock("../lib/http-client", () => ({
   httpClients: {
     geo: { get: jest.fn() },
     teams: { post: jest.fn() },
-    jsm: { post: jest.fn() },
   },
 }));
 

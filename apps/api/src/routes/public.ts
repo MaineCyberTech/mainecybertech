@@ -264,68 +264,6 @@ router.post("/submit", async (req, res, next) => {
       logger.warn("PUBLIC_LEAD_WEBHOOK_URL not set — skipping lead webhook");
     }
 
-    if (env.JSM_DOMAIN && env.JSM_API_TOKEN) {
-      const authHeader =
-        "Basic " + Buffer.from(`${env.JSM_EMAIL}:${env.JSM_API_TOKEN}`).toString("base64");
-
-      const ticketDescription = `*A new client request was submitted via the website.*
-
-h3. Request Details
-*Service Interest:* ${parsed.services}
-*Message:* ${parsed.message}
-
-h3. Client Information
-*Company:* ${parsed.company}
-*Contact:* ${parsed.name}
-*Email:* ${parsed.email}
-*Phone:* ${parsed.phone}
-*Employees:* ${parsed.employees}
-*Urgency:* ${parsed.urgency}
-
-h3. Captured Session Metadata
-|| Property || Value ||
-| *IP Address* | ${effectiveIp ?? "Unknown"} |
-| *Location* | ${record.location} |
-| *Platform* | ${record.platform ? record.platform.replace(/"/g, "") : "Unknown"} |
-| *Referrer* | ${record.referrer} |
-| *Session ID* | ${record.id} |
-| *User Agent* | ${effectiveUserAgent ?? "Unknown"} |`;
-
-      httpClients.jsm
-        .post(
-          `https://${env.JSM_DOMAIN}/rest/servicedeskapi/request`,
-          {
-            serviceDeskId: env.JSM_SERVICEDESK_ID,
-            requestTypeId: env.JSM_REQUEST_TYPE_ID,
-            requestFieldValues: {
-              summary: `Web Lead: ${parsed.company} - ${parsed.services}`,
-              description: ticketDescription,
-            },
-          },
-          {
-            headers: {
-              Authorization: authHeader,
-              Accept: "application/json",
-              "Content-Type": "application/json",
-            },
-          },
-        )
-        .then(async (res) => {
-          if (!res.ok) {
-            logger.error(
-              {
-                status: res.status,
-                body: await res.text().catch(() => "unreadable"),
-              },
-              "JSM ticket creation failed",
-            );
-          }
-        })
-        .catch((err) => logger.error({ err }, "Failed to reach JSM API"));
-    } else {
-      logger.warn("JSM_DOMAIN or JSM_API_TOKEN not set — skipping ticket creation");
-    }
-
     await logAuditEvent({
       action: "public.lead.submit",
       entityType: "public_interaction",

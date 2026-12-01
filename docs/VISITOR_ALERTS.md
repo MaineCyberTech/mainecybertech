@@ -23,7 +23,8 @@ valid); bot rows are recorded with `is_bot = true` (migration `5302425`) and can
 be filtered or purged.
 
 Real leads still work normally: `POST /api/v1/public/submit` fires the
-`PUBLIC_LEAD_WEBHOOK_URL` card and optional JSM ticket for submitted forms.
+`PUBLIC_LEAD_WEBHOOK_URL` card for submitted forms. JSM ticket creation was
+retired on 2026-12-01 (`docs/JSM_RETIREMENT.md`).
 Since PRIV-P2-002 the submit endpoint requires and records explicit consent
 (`consent` + `consentVersion`) before any lead PII is stored; the quote path
 (`POST /api/v1/store/quotes`) does the same.

@@ -79,8 +79,8 @@ Forward logs to a central service (future):
 
 | Endpoint             | Service | Port | Expected response                                                  | Checks                                                     |
 | -------------------- | ------- | ---- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `GET /health`        | API     | 4000 | `200 {"service":"api","status":"healthy","uptime":...}`            | DB connectivity (+ Stripe/JSM when configured)             |
-| `GET /health/detail` | API     | 4000 | `200` with `checks` + `degraded`; **404** without the bearer token | DB, Stripe, JSM, Redis (see semantics below)               |
+| `GET /health`        | API     | 4000 | `200 {"service":"api","status":"healthy","uptime":...}`            | DB connectivity (+ Stripe when configured)                 |
+| `GET /health/detail` | API     | 4000 | `200` with `checks` + `degraded`; **404** without the bearer token | DB, Stripe, Redis (JSM retired: always `not_configured`)   |
 | `GET /health`        | Worker  | 3001 | `200 {"status":"healthy","uptime":...}`                            | Task registry loaded, shutting down flag, queue connection |
 | `GET /`              | Web     | 3000 | `200` (any HTML)                                                   | Server is serving                                          |
 
@@ -105,7 +105,7 @@ token the route returns **404**:
   "checks": {
     "database": { "status": "healthy", "latencyMs": 3 },
     "stripe": { "status": "not_configured" },
-    "jsm": { "status": "healthy", "latencyMs": 120 },
+    "jsm": { "status": "not_configured" },
     "redis": { "status": "healthy", "latencyMs": 1 }
   },
   "degraded": [],
@@ -117,10 +117,12 @@ Both endpoints return **503** with `"status":"degraded"` when a health-gating
 check fails:
 
 - **database** — unhealthy → 503.
-- **stripe** / **jsm** — checked only when the matching credentials are
-  configured (`not_configured` never degrades); a configured provider that is
-  unreachable → 503. Results are cached for 30s so a public probe does not fan
-  out to the providers on every hit.
+- **stripe** — checked only when the matching credentials are configured
+  (`not_configured` never degrades); a configured provider that is unreachable
+  → 503. Results are cached for 30s so a public probe does not fan out on every
+  hit. **jsm** is always `not_configured` since the integration was retired on
+  2026-12-01 (`docs/JSM_RETIREMENT.md`); the key is kept for response-shape
+  stability.
 - **redis** — **reported but never degrades** the response. It appears in
   `checks` on `/health/detail` and in `degraded[]` when the probe fails, but
   the API keeps serving on per-process fallbacks (memory cache, in-memory
@@ -144,7 +146,6 @@ lost, because a lost consumer is a real outage (RES-P2-008).
   "registeredTasks": [
     "stripe-reconcile",
     "jira-sync",
-    "jsm-sync",
     "m365-calendar-sync",
     "scheduled-notifications"
   ],
@@ -474,7 +475,7 @@ Its external heartbeat URL is still unset, so this path is configured but not ye
 2. SSH into droplet: `ssh root@<droplet-ip>`
 3. Check running containers: `docker compose ps`
 4. Check logs: `docker compose logs --tail=50 <service>`
-5. Hit health endpoints manually: `curl localhost:4000/health`; dependency detail (Stripe/JSM/Redis) requires the token: `curl -H "Authorization: Bearer $METRICS_TOKEN" localhost:4000/health/detail`
+5. Hit health endpoints manually: `curl localhost:4000/health`; dependency detail (Stripe/Redis) requires the token: `curl -H "Authorization: Bearer $METRICS_TOKEN" localhost:4000/health/detail`
 
 ### Diagnosis (5-15 min)
 

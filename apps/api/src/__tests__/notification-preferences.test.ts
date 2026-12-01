@@ -21,11 +21,6 @@ jest.mock("../config/env", () => ({
     STRIPE_WEBHOOK_SECRET: "",
     PUBLIC_TRAFFIC_WEBHOOK_URL: "",
     PUBLIC_LEAD_WEBHOOK_URL: "",
-    JSM_DOMAIN: "",
-    JSM_EMAIL: "",
-    JSM_API_TOKEN: "",
-    JSM_SERVICEDESK_ID: "",
-    JSM_REQUEST_TYPE_ID: "",
   }),
 }));
 
