@@ -102,7 +102,7 @@ artifact.
 
 - [ ] **Provision `prod-approval`** environment secrets and variables
       (`SUPABASE_*`, `JWT_SECRET`, `DROPLET_IP`, `SUPABASE_ACCESS_TOKEN` /
-      `SUPABASE_PROJECT_REF`, Stripe/SMTP/JSM/Redis, encryption key, Turnstile,
+      `SUPABASE_PROJECT_REF`, Stripe/SMTP/Redis, encryption key, Turnstile,
       SSH). Evidence: `gh api repos/:owner/:repo/environments`. Owner: ops.
 - [ ] **Required reviewers** on `prod-approval` (1+). Every prod mutation
       (app deploy, Terraform apply, DB migrations) attaches this environment;

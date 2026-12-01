@@ -52,10 +52,10 @@ describe("contact-form retention policy alignment (PRIV-P2-003)", () => {
     expect(page).toContain(`${retentionDays} days`);
   });
 
-  it("discloses that forwarded Teams/JSM copies are outside the purge", () => {
+  it("discloses that forwarded Teams copies are outside the purge", () => {
     const page = fs.readFileSync(PRIVACY_PAGE, "utf8");
     expect(page).toContain("Microsoft Teams");
-    expect(page).toContain("JSM");
+    expect(page).not.toContain("JSM");
   });
 
   it("publishes the same store-quote retention window the worker enforces (PRIV-P2-008)", () => {

@@ -15,7 +15,7 @@ export interface ScheduledScan {
   offsetMin: number;
   /**
    * Skip the scan unless every one of these env vars is set. Integration
-   * syncs (Jira/JSM/M365) are only meaningful once an operator has supplied
+   * syncs (Jira/M365) are only meaningful once an operator has supplied
    * credentials; without this gate the handler runs daily and logs a
    * "not configured" failure.
    */
@@ -60,7 +60,7 @@ export const scheduledScans: ScheduledScan[] = [
   },
 ];
 
-// NOTE: `jira-sync`, `jsm-sync` and `m365-calendar-sync` are registered but
+// NOTE: `jira-sync` and `m365-calendar-sync` are registered but
 // intentionally NOT scheduled - they are per-tenant integrations that require
 // a target in their payload (projectId / organizationId), so they must be
 // enqueued explicitly rather than run unattended.

@@ -87,7 +87,7 @@ letters are visible per endpoint.
 
 ## Inbound webhooks
 
-Inbound receivers (Stripe/Jira/JSM/M365) are a separate surface — see
-`docs/modules/webhooks.md`. Note there: Stripe/Jira/JSM authenticate with
-signature headers, while **M365 authenticates with `clientState` only and sends
-no signature**.
+Inbound receivers (Stripe/Jira/M365) are a separate surface — see
+`docs/modules/webhooks.md`. Note there: Stripe/Jira authenticate with signature
+headers, while **M365 authenticates with `clientState` only and sends no
+signature**.

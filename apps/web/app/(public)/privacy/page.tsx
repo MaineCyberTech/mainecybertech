@@ -70,11 +70,6 @@ export default function PrivacyPage() {
                 and response coordination.
               </li>
               <li>
-                <strong className="text-slate-200">Atlassian JSM (Jira Service Management)</strong>
-                &mdash; Submitted requests may create tickets in our JSM project for tracking and
-                fulfillment.
-              </li>
-              <li>
                 <strong className="text-slate-200">ip-api.com</strong> &mdash; We use ip-api.com to
                 geolocate visitors who have accepted analytics. The lookup is only made after
                 consent and over HTTPS. No data is permanently stored by ip-api.com.
@@ -205,8 +200,8 @@ export default function PrivacyPage() {
               session records are purged from our systems after 90 days. Store quote requests
               &mdash; the name, email and phone number you submit with a quote, together with the
               items and notes, and any generated proposal draft &mdash; are purged from our systems
-              after 90 days. Copies forwarded to Microsoft Teams and Atlassian JSM for lead tracking
-              are retained under those providers&apos; retention settings and may persist longer.
+              after 90 days. Copies forwarded to Microsoft Teams for lead tracking are retained
+              under that provider&apos;s retention settings and may persist longer.
               First-party store analytics events contain no personal information and are also purged
               after 90 days. Google Analytics data is retained in accordance with our Google
               Analytics property&apos;s data-retention setting, and error telemetry sent to Sentry

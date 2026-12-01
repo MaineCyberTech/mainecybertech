@@ -66,19 +66,12 @@ the consuming job does not attach is a silent no-op.
 | `JIRA_BASE_URL`              | —   | yes  | Jira instance URL (worker sync)                      |
 | `JIRA_EMAIL`                 | —   | yes  | Jira user email (worker sync)                        |
 | `JIRA_API_TOKEN`             | —   | yes  | Jira API token (worker sync)                         |
-| `JSM_BASE_URL`               | —   | yes  | JSM instance URL (worker sync)                       |
 | `M365_TENANT_ID`             | —   | yes  | Microsoft 365 tenant ID (worker sync)                |
 | `M365_CLIENT_ID`             | —   | yes  | M365 app client ID (worker sync)                     |
 | `M365_CLIENT_SECRET`         | —   | yes  | M365 app client secret (worker sync)                 |
 | `PUBLIC_TRAFFIC_WEBHOOK_URL` | —   | yes  | Teams webhook for traffic leads                      |
 | `PUBLIC_LEAD_WEBHOOK_URL`    | —   | yes  | Teams webhook for contact form leads                 |
-| `JSM_DOMAIN`                 | —   | yes  | JSM domain (cloud.atlassian.net)                     |
-| `JSM_EMAIL`                  | —   | yes  | JSM user email                                       |
-| `JSM_API_TOKEN`              | —   | yes  | JSM API token                                        |
-| `JSM_SERVICEDESK_ID`         | —   | yes  | JSM service desk ID                                  |
-| `JSM_REQUEST_TYPE_ID`        | —   | yes  | JSM request type ID                                  |
 | `JIRA_WEBHOOK_SECRET`        | —   | yes  | Inbound Jira webhook signature verification (API)    |
-| `JSM_WEBHOOK_SECRET`         | —   | yes  | Inbound JSM webhook signature verification (API)     |
 | `M365_CLIENT_STATE`          | —   | yes  | Inbound M365 webhook validation state (API)          |
 | `METRICS_TOKEN`              | yes | yes  | Bearer gate for `GET /metrics`; **required for the Prometheus scrape** (an empty token makes the scrape 404 and false-fires `MCTServiceDown`) |
 | `ALERTMANAGER_WATCHDOG_WEBHOOK_URL` | yes | yes | External **dead-man's-switch** heartbeat URL, not on the droplet (IR-P0-003); prod deploys fail closed when empty, dev warns |
@@ -253,7 +246,7 @@ attaches `prod-backup` — both must carry the prod rows above (DR-P2-009).
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` — from Stripe dashboard
    - `CHROMATIC_PROJECT_TOKEN` — from the Chromatic project (visual regression)
    - `LOAD_TEST_AUTH_TOKEN` / `LOAD_TEST_TEST_EMAIL` / `LOAD_TEST_TEST_PASSWORD` — optional; required only to dispatch the authenticated k6 scenarios in `load-test.yml`
-   - Integration secrets as needed (Jira, JSM, M365, SMTP, Sentry, Teams webhooks)
+   - Integration secrets as needed (Jira, M365, SMTP, Sentry, Teams webhooks)
 
 3. **Add variables** to the appropriate environment scopes (or repo-wide):
    - `SUPABASE_PROJECT_REF` — Supabase project reference for migrations

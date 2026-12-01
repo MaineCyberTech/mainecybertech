@@ -1170,13 +1170,6 @@ const systemWebhooks: RouteDef[] = [
   },
   {
     method: "post",
-    path: "/webhooks/jsm",
-    summary: "JSM webhook handler",
-    tag: "Webhooks",
-    auth: false,
-  },
-  {
-    method: "post",
     path: "/webhooks/m365",
     summary: "M365 webhook handler",
     tag: "Webhooks",
@@ -1758,12 +1751,12 @@ const extendedRoutes: RouteDef[] = [
   {
     method: "post",
     path: "/admin/integration-syncs",
-    summary: "Enqueue a per-tenant Jira/JSM/M365 batch sync (super admin)",
+    summary: "Enqueue a per-tenant Jira/M365 batch sync (super admin)",
     tag: "Admin",
     body: {
       type: "object",
       properties: {
-        task: { type: "string", enum: ["jira-sync", "jsm-sync", "m365-calendar-sync"] },
+        task: { type: "string", enum: ["jira-sync", "m365-calendar-sync"] },
         organizationId: { type: "string", format: "uuid" },
         projectId: { type: "string", format: "uuid" },
         projectKey: { type: "string" },

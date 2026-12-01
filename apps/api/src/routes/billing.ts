@@ -74,7 +74,7 @@ type StripePaymentIntent = {
 // BILL-P2-002 / PERF-P2-006: page through Stripe list endpoints. Fixed page
 // sizes (20/10/20) silently dropped every object past the first page; the sync
 // now follows `starting_after` until Stripe says there is no more, bounded by
-// a page cap. Hitting the cap is reported as a failed sync (mirrors the JSM
+// a page cap. Hitting the cap is reported as a failed sync (mirrors the Jira
 // sync pattern) instead of a partial success. The cap defaults to
 // STRIPE_MAX_PAGES and can be raised per deployment with STRIPE_SYNC_MAX_PAGES
 // for accounts with more than 1000 objects per list.

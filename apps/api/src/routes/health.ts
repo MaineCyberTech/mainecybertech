@@ -26,12 +26,12 @@ export function authorizeInternalRequest(req: Request, token: string | undefined
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// /health is unauthenticated and, when configured, calls Stripe and JSM on
-// every hit — an amplification/DoS vector and a config-disclosure oracle.
-// Cache the external provider checks for a short window so repeated probes
-// reuse the last result instead of fanning out.
+// /health is unauthenticated and, when configured, calls Stripe on every hit
+// — an amplification/DoS vector and a config-disclosure oracle. Cache the
+// external provider check for a short window so repeated probes reuse the
+// last result instead of fanning out.
 const PROVIDER_TTL_MS = 30_000;
-let externalCache: { at: number; stripe: Check; jsm: Check } | null = null;
+let externalCache: { at: number; stripe: Check } | null = null;
 
 async function fetchWithTimeout(url: string, init: RequestInit, ms = 5000): Promise<Response> {
   const controller = new AbortController();
@@ -43,12 +43,9 @@ async function fetchWithTimeout(url: string, init: RequestInit, ms = 5000): Prom
   }
 }
 
-async function getExternalChecks(
-  env: Env,
-): Promise<{ stripe: Check; jsm: Check; healthy: boolean }> {
+async function getExternalChecks(env: Env): Promise<{ stripe: Check; healthy: boolean }> {
   if (externalCache && Date.now() - externalCache.at < PROVIDER_TTL_MS) {
-    const healthy =
-      externalCache.stripe.status !== "unhealthy" && externalCache.jsm.status !== "unhealthy";
+    const healthy = externalCache.stripe.status !== "unhealthy";
     return { ...externalCache, healthy };
   }
 
@@ -67,26 +64,9 @@ async function getExternalChecks(
     stripe = { status: "not_configured" };
   }
 
-  let jsm: Check;
-  if (env.JSM_DOMAIN && env.JSM_EMAIL && env.JSM_API_TOKEN) {
-    const start = Date.now();
-    try {
-      const res = await fetchWithTimeout(`https://${env.JSM_DOMAIN}/rest/servicedeskapi/info`, {
-        headers: {
-          Authorization: `Basic ${Buffer.from(`${env.JSM_EMAIL}:${env.JSM_API_TOKEN}`).toString("base64")}`,
-        },
-      });
-      jsm = { status: res.ok ? "healthy" : "unhealthy", latencyMs: Date.now() - start };
-    } catch {
-      jsm = { status: "unhealthy", latencyMs: Date.now() - start };
-    }
-  } else {
-    jsm = { status: "not_configured" };
-  }
-
-  externalCache = { at: Date.now(), stripe, jsm };
-  const healthy = stripe.status !== "unhealthy" && jsm.status !== "unhealthy";
-  return { stripe, jsm, healthy };
+  externalCache = { at: Date.now(), stripe };
+  const healthy = stripe.status !== "unhealthy";
+  return { stripe, healthy };
 }
 
 async function runHealthChecks(): Promise<{
@@ -113,7 +93,9 @@ async function runHealthChecks(): Promise<{
   const env = getEnv();
   const external = await getExternalChecks(env);
   checks.stripe = external.stripe;
-  checks.jsm = external.jsm;
+  // JSM retired 2026-12-01. Keep the key in the detail payload as
+  // not_configured so monitors that key off it keep a stable response shape.
+  checks.jsm = { status: "not_configured" };
   if (!external.healthy) healthy = false;
 
   // Redis is used for the response cache + BullMQ queue. It is optional in

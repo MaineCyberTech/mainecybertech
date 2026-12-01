@@ -13,7 +13,7 @@ Platform Engineering / Project Management Operations Lead
 
 ### Weekly
 
-- Confirm Jira/JSM sync tasks (`jira-sync`, `jsm-sync`) are mapping statuses
+- Confirm the Jira sync task (`jira-sync`) is mapping statuses
 - Check project progress updates are being posted by PMs
 
 ### Monthly
@@ -96,7 +96,7 @@ SELECT * FROM project_milestones WHERE status <> 'completed' AND due_date < curr
 | -------------------------------- | ----------------- | -------------- |
 | P0 - Portal projects page broken | Platform Engineer | 30 min         |
 | P1 - Task read RPC failures      | Backend Engineer  | 2 hours        |
-| P2 - Jira/JSM sync mapping drift | Backend Engineer  | 4 hours        |
+| P2 - Jira sync mapping drift     | Backend Engineer  | 4 hours        |
 | P3 - Timeline/calendar rendering | Frontend Engineer | 1 business day |
 
 ## Rollback Notes

@@ -13,12 +13,7 @@ import {
 } from "../lib/webhook-signature";
 import { claimIdempotencyKey, storeIdempotencyKey, deleteIdempotencyKey } from "../lib/idempotency";
 import { summarizeSubscriptionItems } from "@mct/config/subscription";
-import {
-  jiraWebhookSchema,
-  jsmWebhookSchema,
-  m365WebhookSchema,
-  stripeWebhookSchema,
-} from "../lib/webhook-schemas";
+import { jiraWebhookSchema, m365WebhookSchema, stripeWebhookSchema } from "../lib/webhook-schemas";
 import { recordWebhookDelivery } from "../lib/metrics";
 import { notifyBillingPaymentFailure } from "../lib/billing-dunning";
 import { invoicePaidAtIso, epochSecondsToIsoOrNow } from "../lib/billing-timestamps";
@@ -42,7 +37,7 @@ type SupabaseErrorLike = { message?: string; code?: string } | null | undefined;
 /**
  * RES-P2-007: supabase-js reports failures in `{ error }` instead of throwing,
  * and these handlers used to ACK 200 regardless — during a DB degradation
- * Stripe/Jira/JSM/M365 events were accepted, never retried, and the 24h
+ * Stripe/Jira/M365 events were accepted, never retried, and the 24h
  * idempotency claim blocked replays. Persistence steps now throw so the outer
  * catch releases the claim and the provider sees a 5xx to retry.
  */
@@ -70,7 +65,7 @@ async function logWebhookDelivery(
 ): Promise<"logged" | "duplicate"> {
   const supabase = getSupabaseAdmin();
   // Persist only a truncated, PII-safe summary. The raw inbound payload
-  // (which can contain Stripe/JSM/M365 PII) is intentionally NOT stored.
+  // (which can contain Stripe/M365 PII) is intentionally NOT stored.
   const { error } = await supabase.from("webhook_deliveries").insert({
     webhook_id: null,
     event,
@@ -252,15 +247,6 @@ function refundTimestampSeconds(
   if (latest > 0) return latest;
   return typeof fallback === "number" ? fallback : null;
 }
-
-const JSM_STATUS_MAP: Record<string, string> = {
-  Open: "new",
-  "In Progress": "in_progress",
-  "Waiting for Customer": "waiting_on_client",
-  "Waiting for Support": "in_progress",
-  Resolved: "resolved",
-  Closed: "closed",
-};
 
 router.post("/stripe", async (req, res, next) => {
   let claimedKey: string | null = null;
@@ -752,119 +738,6 @@ router.post("/jira", async (req, res, next) => {
       // Release the claim so the sender's retry can reprocess the event
       // (claim-before-process must not persist a "duplicate" on failure).
       await deleteIdempotencyKey(jiraKey).catch(() => undefined);
-      next(error);
-    }
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.post("/jsm", async (req, res, next) => {
-  try {
-    // WH-P2-006: reject malformed payloads before any signature/HMAC work.
-    const event = jsmWebhookSchema.parse(req.body);
-    const issueKey: string | undefined = event.issue?.key;
-    const statusName: string | undefined = event.issue?.fields?.status?.name;
-    const summary: string | undefined = event.issue?.fields?.summary;
-
-    logger.info(
-      { event: event.webhookEvent, issueKey, status: statusName },
-      "JSM webhook received",
-    );
-
-    const jsmSecret = getEnv().JSM_WEBHOOK_SECRET;
-    if (!jsmSecret) {
-      logger.warn("JSM webhook secret not configured");
-      res.status(501).json(failure("NOT_IMPLEMENTED", "JSM webhook not configured", 501));
-      return;
-    }
-    const sig = req.headers["x-hub-signature"] as string | undefined;
-    if (!sig) {
-      logger.warn("JSM webhook missing x-hub-signature header");
-      res.status(401).json(failure("UNAUTHORIZED", "Missing webhook signature", 401));
-      return;
-    }
-    // WH-P2-004: verify over the exact received bytes; fail closed when the raw
-    // body was not captured (re-serialized JSON is not signature-stable).
-    const rawBody = rawBodyBuffer((req as { rawBody?: unknown }).rawBody);
-    if (!rawBody) {
-      logger.warn("JSM webhook raw body unavailable — rejecting");
-      res.status(401).json(failure("UNAUTHORIZED", "Invalid webhook signature", 401));
-      return;
-    }
-    if (!verifyWebhookSignature(rawBody, sig, jsmSecret)) {
-      logger.warn("JSM webhook signature verification failed");
-      res.status(401).json(failure("UNAUTHORIZED", "Invalid webhook signature", 401));
-      return;
-    }
-
-    if (!validateWebhookTimestamp(event, undefined, { requireTimestamp: true })) {
-      logger.warn(
-        { event: event.webhookEvent, issueKey },
-        "JSM webhook timestamp outside tolerance",
-      );
-      res.status(400).json(failure("BAD_REQUEST", "Webhook timestamp outside tolerance", 400));
-      return;
-    }
-
-    const jsmKey = `jsm-${event.webhookEvent ?? "unknown"}-${issueKey ?? "unknown"}-${crypto
-      .createHash("sha256")
-      .update(rawBody)
-      .digest("hex")
-      .slice(0, 16)}`;
-    if (await dedupWebhook(jsmKey)) {
-      res.json(success({ received: true }));
-      return;
-    }
-
-    try {
-      if (issueKey && statusName) {
-        const supabase = getSupabaseAdmin();
-        const mappedStatus =
-          JSM_STATUS_MAP[statusName] ?? statusName.toLowerCase().replace(/\s+/g, "_");
-        const { data: ticket, error: ticketError } = await supabase
-          .from("tickets")
-          .select("id, status")
-          .eq("external_jsm_issue_key", issueKey)
-          .single();
-        throwIfReadFailed(ticketError, "JSM ticket lookup");
-
-        if (ticket && ticket.status !== mappedStatus) {
-          const { error: updateError } = await supabase
-            .from("tickets")
-            .update({ status: mappedStatus as Row<"tickets">["status"] })
-            .eq("id", ticket.id);
-          throwIfWriteFailed(updateError, "JSM ticket status update");
-          logger.info(
-            {
-              issueKey,
-              ticketId: ticket.id,
-              from: ticket.status,
-              to: mappedStatus,
-            },
-            "Ticket status synced from JSM webhook",
-          );
-        }
-      }
-
-      const jsmAuditOk = await logAuditEvent({
-        actorType: "system",
-        action: `jsm.${event.webhookEvent ?? "unknown"}`,
-        entityType: "jsm_event",
-        metadata: { issue: issueKey, summary, status: statusName },
-      });
-      if (jsmAuditOk === false) {
-        throw new Error(`audit log write failed for jsm.${event.webhookEvent ?? "unknown"}`);
-      }
-
-      await logWebhookDelivery(`jsm.${event.webhookEvent ?? "unknown"}`, req.body, jsmKey);
-      recordWebhookDelivery("success", `jsm.${event.webhookEvent ?? "unknown"}`);
-
-      res.json(success({ received: true }));
-    } catch (error) {
-      // Release the claim so the sender's retry can reprocess the event
-      // (claim-before-process must not persist a "duplicate" on failure).
-      await deleteIdempotencyKey(jsmKey).catch(() => undefined);
       next(error);
     }
   } catch (error) {

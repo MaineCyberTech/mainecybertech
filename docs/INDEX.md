@@ -79,7 +79,7 @@
 | [API_ERROR_HANDLING.md](API_ERROR_HANDLING.md)                 | API error handling patterns and standards                                                                                                                                           |
 | [API_RATE_LIMITING.md](API_RATE_LIMITING.md)                   | Rate limit configuration and behavior (300/15min)                                                                                                                                   |
 | [API_VERSIONING.md](API_VERSIONING.md)                         | API versioning strategy                                                                                                                                                             |
-| [JIRA_JSM_INTEGRATION.md](JIRA_JSM_INTEGRATION.md)             | Jira/JSM sync, webhooks, schema, status maps, worker tasks                                                                                                                          |
+| [JIRA_JSM_INTEGRATION.md](JIRA_JSM_INTEGRATION.md)             | Historical: Jira/JSM sync, webhooks, schema, status maps, worker tasks (JSM retired 2026-12-01)                                                                                     |
 | [BILLING.md](BILLING.md)                                       | Stripe billing, invoices, subscriptions, payments, webhooks                                                                                                                         |
 | [MARKETING_SITE_INTEGRATION.md](MARKETING_SITE_INTEGRATION.md) | Marketing site domain route — public API, frontend, domain config                                                                                                                   |
 
@@ -247,7 +247,7 @@ API routes, SDK wrappers, admin/portal pages, tests, and worker tasks per module
 | [MODULE_SPECS_GAP_AUDIT_2026-08-05.md](MODULE_SPECS_GAP_AUDIT_2026-08-05.md)                     | Module spec gap audit                                        |
 | [MT-P0-001-RLS-remediation-design.md](MT-P0-001-RLS-remediation-design.md)                       | RLS remediation design                                       |
 | [audits/README.md](audits/README.md)                                                             | Audit output contract                                        |
-| [openapi.yaml](openapi.yaml)                                                                     | Generated OpenAPI spec (425 paths)                           |
+| [openapi.yaml](openapi.yaml)                                                                     | Generated OpenAPI spec (424 paths)                           |
 
 ## Marketing & SEO (`docs/seo/` — 10 files)
 
