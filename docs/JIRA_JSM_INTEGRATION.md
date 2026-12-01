@@ -1,5 +1,11 @@
 # Jira & JSM Integration
 
+> **JSM retired 2026-12-01.** JSM is no longer used; this document is
+> historical. The deploy/runtime wiring is removed in this PR and the remaining
+> application-code cleanup is tracked in
+> [`JSM_RETIREMENT.md`](JSM_RETIREMENT.md). Jira (`JIRA_*`) remains a separate
+> live integration.
+>
 > Bidirectional sync between MCT and Atlassian Jira/JSM.
 
 ## Architecture
