@@ -234,7 +234,7 @@ jobs:
       - name: Scan mct-api image (CRITICAL/HIGH)
         # Image-layer scan (CTR-P1-001): the fs scan cannot see base-image OS
         # packages or npm-in-image contents.
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -252,7 +252,7 @@ jobs:
         # SUPPLY-P3-001: emit a digest-bound SBOM on the deploy path so a shipped
         # image can always be tied to its bill of materials (the 30-day workflow
         # artifact alone expires, and build-push.yml is not on the deploy path).
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -310,7 +310,7 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Scan mct-worker image (CRITICAL/HIGH)
         # Image-layer scan (CTR-P1-001).
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -326,7 +326,7 @@ jobs:
           timeout: 15m
       - name: Generate mct-worker image SBOM (CycloneDX)
         # SUPPLY-P3-001: digest-bound SBOM on the deploy path (see build-api).
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -389,7 +389,7 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Scan mct-web image (CRITICAL/HIGH)
         # Image-layer scan (CTR-P1-001).
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -405,7 +405,7 @@ jobs:
           timeout: 15m
       - name: Generate mct-web image SBOM (CycloneDX)
         # SUPPLY-P3-001: digest-bound SBOM on the deploy path (see build-api).
-        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         env:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
