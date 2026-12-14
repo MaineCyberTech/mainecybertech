@@ -60,8 +60,8 @@ workflow patch and secret deletion:
       deploy; this PR stops the workflow reading them, but the secrets should
       not remain as a latent re-enable path. They are owner-only and were not
       touched here.
-- [ ] Run typechecks, API/worker tests and the web build in CI (not run
-      locally in this environment).
+- [x] Run typechecks, API/worker tests and the web build locally (see
+      Verification below).
 - [x] `node scripts/check-env-parity.mjs`,
       `node scripts/check-docs-counts.mjs` and
       `node scripts/check-docs-links.mjs` pass.
@@ -80,14 +80,25 @@ workflow patch and secret deletion:
 
 ## Verification for this PR
 
-- No `JSM` references remain in the compose file, local env examples or the
-  API/worker runtime code; the only intentional runtime reference is the
-  `/health/detail` `jsm: not_configured` compatibility key.
+- No `JSM` configuration references remain in the compose file, local env
+  examples or the API/worker runtime code; the only intentional runtime JSM
+  reference is the `/health/detail` `jsm: not_configured` compatibility key.
+  Historical `external_jsm_issue_key` ticket data/UI display and seed rows are
+  retained for existing data and E2E compatibility.
 - `docs/JSM_DEPLOY_WORKFLOW.patch` applies cleanly to the current head with
-  `git apply --3way`, but is not committed because the workflow-scoped broker
-  token/consumer is unavailable. Owner applies it before the next deploy.
+  `git apply --3way --check`, but is not committed because the workflow-scoped
+  broker token/consumer is unavailable. Owner applies it before the next
+  deploy.
 - YAML/Compose syntax remains valid; non-JSM values are unchanged.
+- `pnpm -r --workspace-concurrency=4 run typecheck` passed (sdk, ui, api,
+  worker, web).
+- `pnpm --filter=api exec jest --runInBand`: 178 suites / 2,067 tests passed.
+- `pnpm --filter=worker exec jest --runInBand`: 32 suites / 309 tests passed.
+- `pnpm --filter=api lint`, `pnpm --filter=worker lint` and
+  `pnpm --filter=web lint` passed with 0 errors (existing `no-explicit-any`
+  warnings only).
+- `NEXT_PUBLIC_API_URL=http://localhost:4000 pnpm --filter=web build` passed.
 - `node scripts/check-env-parity.mjs`, `node scripts/check-docs-counts.mjs` and
-  `node scripts/check-docs-links.mjs` pass.
+  `node scripts/check-docs-links.mjs` passed.
 - The live runtime was separately verified: API `/health` 200, `/health/detail`
   JSM `not_configured`, web `/login` 200.
