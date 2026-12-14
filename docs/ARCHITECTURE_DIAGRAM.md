@@ -65,7 +65,6 @@ graph TB
     subgraph "External"
         STRIPE[Stripe]
         JIRA[Jira]
-        JSM[JSM]
         M365[Microsoft 365]
         TEAMS[Teams Webhook]
         SENTRY[Sentry]
@@ -97,14 +96,12 @@ graph TB
     %% External integrations
     ROUTES -->|Stripe| STRIPE
     ROUTES -->|Webhooks| TEAMS
-    ROUTES -->|JSM| JSM
 
     %% Worker
     WK -->|Redis| REDIS
     WK -->|Tasks| TASKS
     TASKS -->|Stripe| STRIPE
     TASKS -->|Jira| JIRA
-    TASKS -->|JSM| JSM
     TASKS -->|M365| M365
     TASKS -->|Notifications| DB
 

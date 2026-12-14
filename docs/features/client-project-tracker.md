@@ -70,7 +70,7 @@ Category: delivery
 | organization_id           | uuid           | FK → organizations(id), NOT NULL | Tenant scoping                                 |
 | created_by                | uuid           | FK → auth.users(id), NOT NULL    | Creator                                        |
 | owner_id                  | uuid           | FK → auth.users(id)              | Project owner                                  |
-| external_jira_project_key | text           |                                  | Jira/JSM integration key                       |
+| external_jira_project_key | text           |                                  | Jira integration key                           |
 | name                      | text           | NOT NULL                         | Project name                                   |
 | description               | text           |                                  | Project summary                                |
 | status                    | project_status | NOT NULL, default 'planned'      | planned/active/client_review/blocked/completed |
@@ -105,9 +105,9 @@ Category: delivery
 - Opening a task auto-marks comments read via `mark_task_read(uuid,uuid,uuid)` SECURITY DEFINER RPC (migration 5302122) — bypasses RLS on the direct upsert that previously crashed when no read row existed
 - Best-effort calls are wrapped in try/catch so a failure can never take the page down
 
-### Jira/JSM Sync
+### Jira Sync
 
-- Worker `jira-sync` and `jsm-sync` tasks map external statuses onto project/task statuses via `external_jira_project_key` / `external_jira_issue_key`
+- Worker `jira-sync` maps external statuses onto project/task statuses via `external_jira_project_key` / `external_jira_issue_key`. JSM was retired on 2026-12-01.
 
 ## AI Review Rules
 

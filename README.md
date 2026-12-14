@@ -73,7 +73,7 @@ The platform is designed to support:
 | **DigitalOcean account** | [digitalocean.com](https://digitalocean.com) | Droplet hosting, Terraform provider |
 | **Cloudflare account**   | [cloudflare.com](https://cloudflare.com)     | DNS, CDN, TLS                       |
 | **Stripe account**       | [stripe.com](https://stripe.com)             | Billing (optional)                  |
-| **Atlassian account**    | [atlassian.com](https://www.atlassian.com)   | Jira/JSM sync (optional)            |
+| **Atlassian account**    | [atlassian.com](https://www.atlassian.com)   | Jira sync (optional)                |
 | **Microsoft 365**        | [microsoft.com](https://www.microsoft.com)   | Calendar sync (optional)            |
 | **SMTP provider**        | Any                                          | Email notifications (optional)      |
 | **Sentry account**       | [sentry.io](https://sentry.io)               | Error tracking (optional)           |
@@ -147,7 +147,7 @@ pnpm --filter=web lint       # ESLint
 
 ### Infrastructure
 
-- **Deploy secrets** — integration secrets (Stripe, Sentry, SMTP, Jira, JSM, M365) are injected into the droplet `.env` by `deploy-do.yml` from GitHub environment secrets
+- **Deploy secrets** — integration secrets (Stripe, Sentry, SMTP, Jira, M365) are injected into the droplet `.env` by `deploy-do.yml` from GitHub environment secrets
 - **Docker HEALTHCHECK** — Added to worker Dockerfile (port 3001)
 - **Web build args** — `NEXT_PUBLIC_API_URL` added as Docker build arg
 - **CI/CD gates** — E2E tests now gate all production deploys; validation gates all dev deploys

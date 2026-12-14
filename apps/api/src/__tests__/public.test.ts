@@ -40,7 +40,6 @@ jest.mock("../lib/http-client", () => ({
   httpClients: {
     geo: { get: jest.fn().mockResolvedValue({ json: async () => ({ status: "fail" }) }) },
     teams: { post: jest.fn().mockResolvedValue({ ok: true }) },
-    jsm: { post: jest.fn().mockResolvedValue({ ok: true }) },
   },
 }));
 

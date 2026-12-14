@@ -19,7 +19,7 @@ export const stripeWebhookSchema = z
   })
   .passthrough();
 
-/** Jira and JSM payloads share the issue/webhookEvent shape. */
+/** Jira payloads use the issue/webhookEvent shape. */
 export const jiraWebhookSchema = z
   .object({
     webhookEvent: z.string().optional(),
@@ -39,8 +39,6 @@ export const jiraWebhookSchema = z
     timestamp: z.union([z.string(), z.number()]).optional(),
   })
   .passthrough();
-
-export const jsmWebhookSchema = jiraWebhookSchema;
 
 /** Microsoft Graph change notifications arrive in a non-empty `value` array. */
 export const m365WebhookSchema = z

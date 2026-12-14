@@ -72,11 +72,11 @@ CREATE POLICY "allow_select_own" ON public.public_interactions
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/api/v1/public/init` | Creates tracking session, returns `{ trackingId }`, optional geo-lookup + traffic webhook |
-| `POST` | `/api/v1/public/submit` | Updates session with form data, sends Teams/Slack webhook, creates JSM ticket |
+| `POST` | `/api/v1/public/submit` | Updates session with form data and sends the Teams lead webhook |
 
 **Key behaviors to replicate from `server.js`:**
 - `GET /init`: Insert row with `id` (UUIDv4), `ip_address`, `user_agent`, `platform`, `referrer`; optional geo-lookup via `ip-api.com`; optional traffic webhook to Teams adaptive card
-- `POST /submit`: Update row by `trackingId`, set form fields + `status='submitted'` + `submitted_at`; send lead webhook (Teams adaptive card) with full session metadata; create JSM ticket via REST API (basic auth + service desk API)
+- `POST /submit`: Update row by `trackingId`, set form fields + `status='submitted'` + `submitted_at`; send lead webhook (Teams adaptive card) with full session metadata. JSM ticket creation was retired on 2026-12-01 (`docs/JSM_RETIREMENT.md`).
 
 ### 1c. Register Route in App
 
@@ -95,11 +95,6 @@ Add to `apps/api` env schema:
 |----------|----------|---------|-------------|
 | `PUBLIC_TRAFFIC_WEBHOOK_URL` | No | — | Teams webhook URL for visitor notifications |
 | `PUBLIC_LEAD_WEBHOOK_URL` | No | — | Teams webhook URL for new lead notifications |
-| `JSM_DOMAIN` | No | — | JSM domain for auto-ticket creation from web leads |
-| `JSM_EMAIL` | No | — | JSM user email for API auth |
-| `JSM_API_TOKEN` | No | — | JSM API token |
-| `JSM_SERVICEDESK_ID` | No | — | JSM service desk ID |
-| `JSM_REQUEST_TYPE_ID` | No | — | JSM request type ID |
 
 ### 1e. CORS Update
 

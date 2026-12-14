@@ -232,8 +232,8 @@ location only.
 
 ### 5.5 Compromised third-party integration
 
-1. Revoke the integration's credentials at the source (Stripe, Atlassian/JSM,
-   Microsoft/M365, Jira, Teams webhooks) per `docs/SECRETS_ROTATION.md`.
+1. Revoke the integration's credentials at the source (Stripe, Atlassian/Jira,
+   Microsoft/M365, Teams webhooks) per `docs/SECRETS_ROTATION.md`.
 2. Disable the corresponding worker tasks / webhook endpoints (`webhook_endpoints`,
    `webhook_dead_letters`) if they can be used to exfiltrate or inject data.
 3. Review `audit_logs` and `webhook_deliveries` for the integration's footprint.

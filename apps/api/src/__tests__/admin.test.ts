@@ -165,7 +165,7 @@ describe("admin routes", () => {
       const res = await request(app)
         .post("/api/v1/admin/integration-syncs")
         .set("Authorization", "Bearer token-123")
-        .send({ task: "jsm-sync", organizationId: ORG });
+        .send({ task: "jira-sync", organizationId: ORG });
 
       expect(res.status).toBe(403);
       expect(enqueueTask).not.toHaveBeenCalled();

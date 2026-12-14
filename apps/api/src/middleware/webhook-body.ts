@@ -33,7 +33,6 @@ declare global {
 export const WEBHOOK_BODY_LIMITS: Record<string, string> = {
   stripe: "1mb",
   jira: "512kb",
-  jsm: "512kb",
   m365: "256kb",
 };
 
@@ -61,7 +60,6 @@ function jsonParser(limit: string): RequestHandler {
 export function webhookBodyParser(): RequestHandler {
   const stripeParser = jsonParser(WEBHOOK_BODY_LIMITS.stripe);
   const jiraParser = jsonParser(WEBHOOK_BODY_LIMITS.jira);
-  const jsmParser = jsonParser(WEBHOOK_BODY_LIMITS.jsm);
   const m365Parser = jsonParser(WEBHOOK_BODY_LIMITS.m365);
   const fallbackParser = jsonParser("10mb");
 
@@ -76,9 +74,6 @@ export function webhookBodyParser(): RequestHandler {
         return;
       case "/api/v1/webhooks/jira":
         jiraParser(req, res, next);
-        return;
-      case "/api/v1/webhooks/jsm":
-        jsmParser(req, res, next);
         return;
       case "/api/v1/webhooks/m365":
         m365Parser(req, res, next);

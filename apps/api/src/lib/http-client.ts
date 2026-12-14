@@ -141,7 +141,6 @@ export const httpClient = createHttpClient();
 
 export const httpClients = {
   stripe: createHttpClient({ timeout: 15_000, maxRetries: 2 }),
-  jsm: createHttpClient({ timeout: 15_000, maxRetries: 2 }),
   teams: createHttpClient({ timeout: 10_000, maxRetries: 1 }),
   geo: createHttpClient({ timeout: 5_000, maxRetries: 1 }),
 };

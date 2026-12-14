@@ -28,7 +28,6 @@ jest.mock("../config/env", () => ({
     STRIPE_SECRET_KEY: "sk_test",
     STRIPE_WEBHOOK_SECRET: "whsec_test",
     JIRA_WEBHOOK_SECRET: "jira-secret",
-    JSM_WEBHOOK_SECRET: "jsm-secret",
     M365_CLIENT_STATE: "m365-client-state",
   }),
 }));
@@ -966,48 +965,6 @@ describe("webhooks routes", () => {
 
       expect(res.status).toBe(401);
       // Never verify a re-serialized body — fail before the HMAC comparison.
-      expect(verifyWebhookSignature).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("POST /jsm", () => {
-    it("processes a JSM webhook", async () => {
-      const res = await request(app)
-        .post("/api/v1/webhooks/jsm")
-        .set("x-hub-signature", "sig_123")
-        .send({
-          webhookEvent: "customer_added",
-          issue: {
-            key: "HELP-1",
-            fields: { status: { name: "Open" }, summary: "Test JSM issue" },
-          },
-          organizationId: "00000000-0000-0000-0000-000000000001",
-        });
-
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-    });
-
-    it("fails closed when the raw body is unavailable [WH-P2-004]", async () => {
-      const { rawBodyBuffer, verifyWebhookSignature } = await import(
-        "../lib/webhook-signature"
-      );
-      (rawBodyBuffer as jest.Mock).mockReturnValueOnce(null);
-      (verifyWebhookSignature as jest.Mock).mockClear();
-
-      const res = await request(app)
-        .post("/api/v1/webhooks/jsm")
-        .set("x-hub-signature", "sig_123")
-        .send({
-          webhookEvent: "customer_added",
-          issue: {
-            key: "HELP-1",
-            fields: { status: { name: "Open" }, summary: "Test JSM issue" },
-          },
-          organizationId: "00000000-0000-0000-0000-000000000001",
-        });
-
-      expect(res.status).toBe(401);
       expect(verifyWebhookSignature).not.toHaveBeenCalled();
     });
   });

@@ -46,7 +46,6 @@ describe("schedule-config", () => {
   it("does not schedule the per-tenant integration syncs unattended", () => {
     const names = scheduledScans.map((s) => s.name);
     expect(names).not.toContain("jira-sync");
-    expect(names).not.toContain("jsm-sync");
     expect(names).not.toContain("m365-calendar-sync");
   });
 

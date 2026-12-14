@@ -96,7 +96,7 @@ Response is `204 No Content`.
 | `profiles`, `memberships`, `user_permission_overrides`, auth/MFA | Deleted (cascade)                                                                      |
 | `audit_logs`                                                     | Retained up to 365 days; `actor_user_id` is set null by FK, `metadata` is PII-redacted |
 | Backup buckets                                                   | Age out after 30 days                                                                  |
-| Microsoft Teams / Atlassian JSM copies of submissions            | Retained under vendor settings — request deletion with the vendor if the subject asks  |
+| Microsoft Teams copies of submissions                            | Retained under vendor settings — request deletion with the vendor if the subject asks  |
 | Tenant business records authored by the person                   | Per tenant decision (controller); do not erase without the tenant's instruction        |
 
 State the residual copies in the response.
@@ -150,8 +150,8 @@ delete from public.public_interactions
  where lower(client_email) = lower('<EMAIL>');
 ```
 
-State the residual copies in the response: forwarded Teams/JSM copies are held
-under those providers' settings, and backup copies age out after 30 days. Rows
+State the residual copies in the response: forwarded Teams copies are held
+under that provider's settings, and backup copies age out after 30 days. Rows
 already past the 90-day purge window are gone — confirm and say so.
 
 ## 5. Offboarding (staff / contractor departure)

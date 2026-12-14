@@ -122,7 +122,7 @@ The deploy workflow writes the environment's secrets to `.env` on the droplet wi
 | SENTRY_DSN                          | Sentry error tracking                                                                                              |
 | SMTP_HOST/PASS                      | Email (password reset, notifications)                                                                              |
 | VAPID_PUBLIC/PRIVATE_KEY + SUBJECT  | Web Push (browser notifications; unset = channel disabled). See `docs/ENVIRONMENT_VARIABLES.md` → Web Push runbook |
-| JIRA*\* / JSM*\*                    | Jira/JSM integration                                                                                               |
+| JIRA\_\*                            | Jira integration (JSM retired 2026-12-01)                                                                          |
 | M365\_\*                            | Microsoft 365 integration                                                                                          |
 | PUBLIC\_{TRAFFIC,LEAD}\_WEBHOOK_URL | Teams webhooks for leads                                                                                           |
 | CF_ORIGIN_CERT/KEY                  | Cloudflare Origin CA certs                                                                                         |

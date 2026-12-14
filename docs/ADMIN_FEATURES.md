@@ -1,6 +1,6 @@
 # Admin Features
 
-> Webhook management, role/permission editor, audit export, bulk user import, global search, health dashboard, Jira/JSM integration UI, ticket comment editing, activity timeline, and CSV export.
+> Webhook management, role/permission editor, audit export, bulk user import, global search, health dashboard, Jira integration UI (historical JSM ticket keys), ticket comment editing, activity timeline, and CSV export.
 
 ---
 
@@ -210,13 +210,15 @@ Searches 4 tables in parallel using `ilike`:
 
 ---
 
-## Jira / JSM UI Integration
+## Jira UI Integration
 
-Jira and JSM fields are displayed across admin and portal pages where applicable.
+Jira fields are displayed across admin and portal pages where applicable.
+JSM was retired on 2026-12-01; `external_jsm_issue_key` values on existing
+tickets remain visible as historical identifiers only.
 
 ### Admin Ticket Pages
 
-| Page                                     | JSM Fields Displayed                                                     |
+| Page                                     | Historical JSM Fields Displayed                                          |
 | ---------------------------------------- | ------------------------------------------------------------------------ |
 | **Ticket list** (`/admin/tickets`)       | `external_jsm_issue_key` — blue monospace badge next to title            |
 | **Ticket detail** (`/admin/tickets/:id`) | `external_jsm_issue_key` (badge), `labels` (chips), `resolution` (field) |

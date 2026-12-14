@@ -101,7 +101,6 @@
 | Method | Path | Summary |
 | --- | --- | --- |
 | POST | `/webhooks/jira` | Jira webhook handler |
-| POST | `/webhooks/jsm` | JSM webhook handler |
 | GET | `/webhooks/m365` | M365 OAuth verification challenge |
 | POST | `/webhooks/m365` | M365 webhook handler |
 | POST | `/webhooks/stripe` | Stripe webhook handler |

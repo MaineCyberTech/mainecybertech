@@ -120,7 +120,7 @@ page incident.
 ## 4. Webhook backlog
 
 **Signal:** `webhook_deliveries` failures, worker dead-letter growth, or Stripe /
-JSM / M365 delivery failures.
+M365 delivery failures.
 
 **Actions:**
 1. Inspect failed deliveries (`apps/worker/src/tasks/webhook-retry.ts` retries

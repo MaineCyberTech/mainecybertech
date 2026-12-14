@@ -1,7 +1,6 @@
 import { registerTask } from "../task-registry";
 import { stripeReconcile } from "./stripe-reconcile";
 import { jiraSync } from "./jira-sync";
-import { jsmSync } from "./jsm-sync";
 import { m365CalendarSync } from "./m365-calendar-sync";
 import { scheduledNotifications } from "./scheduled-notifications";
 import { notificationEmail } from "./notification-email";
@@ -38,7 +37,6 @@ export function registerAllTasks(): void {
   // declared values as UUIDs. Global report/purge tasks declare none.
   registerTask("stripe-reconcile", stripeReconcile, { tenantScopeKeys: ["organizationId"] });
   registerTask("jira-sync", jiraSync);
-  registerTask("jsm-sync", jsmSync, { tenantScopeKeys: ["organizationId"] });
   registerTask("m365-calendar-sync", m365CalendarSync, { tenantScopeKeys: ["organizationId"] });
   registerTask("scheduled-notifications", scheduledNotifications);
   registerTask("notification-email", notificationEmail);

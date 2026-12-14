@@ -56,9 +56,9 @@ behalf — see §5.
 | Sentry (vendor)                    | Scrubbed error context                                                        | Sentry org setting           | Sentry organization retention (operator-owned); SDK `beforeSend` scrub (AN-P3-004) |
 | `store_leads`, `impersonation_log` | Lead scores linked to a purged quote request; impersonation trail             | **No automated purge — gap** | Owner decision pending (DATA-P2-006); do not promise a window                      |
 
-Forwarded copies of contact-form submissions (Microsoft Teams, Atlassian JSM)
-are outside the 90-day platform purge and are retained under those providers'
-settings — the public policy states this explicitly. The public policy figure
+Forwarded copies of contact-form submissions (Microsoft Teams) are outside the
+90-day platform purge and are retained under that provider's settings — the
+public policy states this explicitly. The public policy figure
 for contact-form retention is guarded against the worker constant by
 `apps/api/src/__tests__/privacy-retention-doc.test.ts`.
 

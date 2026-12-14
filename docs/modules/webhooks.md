@@ -5,15 +5,14 @@
 
 ## Overview
 
-Inbound webhook receivers for external service integrations. Each handler verifies the provider credential — an HMAC signature where the provider signs (Stripe, Jira, JSM) or the `clientState` for M365 — deduplicates via idempotency keys in Redis, processes the event, and logs the delivery. No authentication middleware — endpoints are secured by that provider credential.
+Inbound webhook receivers for external service integrations. Each handler verifies the provider credential — an HMAC signature where the provider signs (Stripe, Jira) or the `clientState` for M365 — deduplicates via idempotency keys in Redis, processes the event, and logs the delivery. No authentication middleware — endpoints are secured by that provider credential. JSM was retired on 2026-12-01 (`docs/JSM_RETIREMENT.md`).
 
 ## Key Features
 
 - Stripe webhook processing (invoice paid/failed, subscription lifecycle, checkout session)
 - Jira webhook processing (issue status sync to `project_tasks`)
-- JSM webhook processing (issue status sync to `tickets`)
 - M365 webhook logging
-- Signature verification via HMAC (Stripe, Jira, JSM); M365 is authenticated with `clientState` and sends no signature
+- Signature verification via HMAC (Stripe, Jira); M365 is authenticated with `clientState` and sends no signature
 - Idempotency deduplication via Redis
 - Webhook delivery logging to `webhook_deliveries` table
 - Audit logging on all events
@@ -27,7 +26,6 @@ catalog and consumer contract: [`docs/WEBHOOKS.md`](../WEBHOOKS.md).
 | ------ | ----------------------- | --------------------------------------------------------- |
 | POST   | /api/v1/webhooks/stripe | Stripe webhook receiver (invoice, subscription, checkout) |
 | POST   | /api/v1/webhooks/jira   | Jira webhook receiver (issue status sync)                 |
-| POST   | /api/v1/webhooks/jsm    | JSM webhook receiver (ticket status sync)                 |
 | POST   | /api/v1/webhooks/m365   | M365 webhook receiver (event logging)                     |
 
 ## Data Model
@@ -39,7 +37,7 @@ Writes: `invoices`, `subscriptions`, `billing_customers`, `project_tasks`, `tick
 
 - No `requireAuth` — these are public endpoints secured by webhook signature/secret verification
 - Stripe: `stripe-signature` header verified against `STRIPE_WEBHOOK_SECRET`
-- Jira/JSM: `x-hub-signature` header verified against the respective `*_WEBHOOK_SECRET`
+- Jira: `x-hub-signature` header verified against `JIRA_WEBHOOK_SECRET`
 - M365: no signature header; every notification's `clientState` must match `M365_CLIENT_STATE` (timing-safe), and the batch is replay-window checked
 
 ## Ingress hardening (WH-P2-006)
@@ -52,7 +50,6 @@ signature/clientState check runs (oversized → `413 PAYLOAD_TOO_LARGE`):
 | -------- | ----- |
 | stripe   | 1mb   |
 | jira     | 512kb |
-| jsm      | 512kb |
 | m365     | 256kb |
 
 Minimal per-provider Zod schemas (`apps/api/src/lib/webhook-schemas.ts`) reject
@@ -80,5 +77,3 @@ task run. Indexes supporting the purge ship in migration `5302454`.
 ## Status Maps
 
 **Jira:** To Do→todo, In Progress→in_progress, Under Review/Code Review→in_review, Done→done, Blocked→blocked
-
-**JSM:** Open→new, In Progress→in_progress, Waiting for Customer→waiting_on_client, Waiting for Support→in_progress, Resolved→resolved, Closed→closed

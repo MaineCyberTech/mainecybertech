@@ -89,12 +89,12 @@ router.post("/test-email", rateLimitEmail, async (req, res, next) => {
 });
 
 /**
- * API-P3-005: the batch Jira/JSM/M365 integration syncs are per-tenant tasks
+ * API-P3-005: the batch Jira/M365 integration syncs are per-tenant tasks
  * that cannot run unattended — each needs an explicit project/organization
  * target — but nothing could enqueue them either. This super-admin endpoint is
  * the documented dispatch path (see docs/JIRA_JSM_INTEGRATION.md).
  */
-const INTEGRATION_SYNC_TASKS = ["jira-sync", "jsm-sync", "m365-calendar-sync"] as const;
+const INTEGRATION_SYNC_TASKS = ["jira-sync", "m365-calendar-sync"] as const;
 
 const integrationSyncSchema = z
   .object({

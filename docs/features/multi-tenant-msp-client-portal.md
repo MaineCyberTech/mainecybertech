@@ -187,7 +187,7 @@ All mutations across every module append to `audit_logs` with `organization_id`,
 ### Ticket Support Flow
 
 1. Client creates ticket via `/portal/support` (POST `/api/v1/tickets`).
-2. Optional sync to JSM via webhook; comments tracked on `ticket_comments`.
+2. Comments tracked on `ticket_comments`. JSM sync was retired on 2026-12-01.
 3. Status/priority updates are audited; notifications generated for assignee/reporter.
 
 ## AI Review Rules
