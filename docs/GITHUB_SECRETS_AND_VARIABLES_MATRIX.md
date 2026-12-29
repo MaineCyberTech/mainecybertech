@@ -10,10 +10,13 @@
   (BP-P3-003): the `deploy-do` `deploy` job (prod), the `terraform-do`
   `terraform-apply-prod` job, and `supabase-migrations.yml` on `main`
   (`supabase db push` against production). **Required reviewers (1+) must be
-  configured in GitHub** (Settings → Environments → `prod-approval`); none are
-  configured yet, so the approval gate is not yet in force. The migration
-  secrets/vars (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`) must be
-  available to `prod-approval` (scoped to it or repo-wide).
+  configured in GitHub** (Settings → Environments → `prod-approval`); that is a
+  repository setting outside code, so verify it is enabled before relying on
+  the gate. The migration secrets/vars (`SUPABASE_ACCESS_TOKEN`,
+  `SUPABASE_PROJECT_REF`) and Terraform environment secrets must be available
+  to `prod-approval` (scoped to it or repo-wide). The latest audit observed that
+  `prod` / `prod-approval` do **not** carry all required DO/Cloudflare/Spaces
+  Terraform secret names; Terraform prod apply is blocked until they are added.
 
 Use environment-scoped values wherever possible. Rotation and emergency
 procedures — including the environment each secret must be set on — are in
@@ -32,6 +35,8 @@ the consuming job does not attach is a silent no-op.
 | `CLOUDFLARE_API_TOKEN`        | yes | yes  | Cloudflare provider authentication             |
 | `CLOUDFLARE_ZONE_ID`          | yes | yes  | Cloudflare zone ID for .com domain             |
 | `CLOUDFLARE_ZONE_ID_US`       | yes | yes  | Cloudflare zone ID for .us domain              |
+| `ADMIN_IP_RANGES`             | yes | yes  | Required SSH allowlist as JSON CIDR array (never 0.0.0.0/0 or ::/0) |
+| `WIREGUARD_ALLOWED_IPS`       | yes | opt  | UDP/51900 WireGuard peer CIDR JSON list; required for live dev rule parity |
 
 ## Secrets required by deployment workflows (`deploy-do.yml`)
 

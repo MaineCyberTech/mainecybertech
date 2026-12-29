@@ -28,16 +28,22 @@ site and API are unreachable; SSH to the droplet fails or the droplet is gone.
 1. Confirm the droplet state in the DigitalOcean console (`infra/terraform/digitalocean/droplet.tf`
    defines the host; Terraform state is remote in DO Spaces).
 2. If the host is lost, create a replacement from the most recent snapshot, or
-   re-create the droplet with Terraform:
+   re-create the droplet with Terraform **only after** confirming the state
+   bucket/versioning, required secrets, and drift blockers in
+   `infra/terraform/README.md` are resolved (prod bucket
+   `portal-terraform-state-production` is currently unverified):
    ```bash
    cd infra/terraform/digitalocean
    terraform init -backend-config=env/backend.prod.hcl
    terraform plan  -var-file=prod.tfvars
+   # review the plan, then apply interactively
    terraform apply -var-file=prod.tfvars
    ```
    Terraform re-applies the firewall, DNS and droplet; the cloud-init bootstrap
    in `infra/terraform/digitalocean/cloud-init.yml` installs Docker, and the
    compose stack in `infra/digitalocean/docker-compose.yml` starts the services.
+   Never apply against an unverified/empty prod state or while `.com` DNS drift
+   and the WireGuard/SSH firewall differences are unresolved.
 3. Rehydrate the droplet `.env` from the GitHub Environment secrets
    (`deploy-do.yml` renders it). Do **not** hand-copy secrets.
 4. Restore data using [`ROLLBACK_PROCEDURES.md`](ROLLBACK_PROCEDURES.md) and the

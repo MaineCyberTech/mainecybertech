@@ -1,0 +1,59 @@
+name: terraform-validate
+
+# Safe PR/manual syntax validation for the portal Terraform root.
+# No backend, state, credentials, or secrets are used: -backend=false keeps
+# init/validate offline from remote state, and -lockfile=readonly prevents
+# provider lockfile churn. This workflow never plans or applies.
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/terraform-validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Terraform fmt + validate (no backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform/digitalocean
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: 1.15.9
+          terraform_wrapper: false
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init (backend disabled)
+        run: terraform init -backend=false -input=false -lockfile=readonly
+
+      - name: Terraform validate
+        # Required variables (e.g. admin_ip_ranges) have no defaults; validate
+        # checks configuration syntax/types without evaluating a plan. Supply
+        # harmless placeholder values only as env for validation, never real
+        # secrets or state.
+        env:
+          TF_VAR_do_token: "validation-placeholder"
+          TF_VAR_ssh_fingerprint: "validation-placeholder"
+          TF_VAR_cloudflare_api_token: "validation-placeholder"
+          TF_VAR_cloudflare_zone_id: "validation-placeholder"
+          TF_VAR_cloudflare_zone_id_us: "validation-placeholder"
+          TF_VAR_admin_ip_ranges: '["203.0.113.0/24"]'
+          TF_VAR_wireguard_allowed_ips: '["203.0.113.0/24"]'
+        run: terraform validate

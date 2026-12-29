@@ -11,6 +11,10 @@ on:
   # stays dormant (job skipped) until DO_API_TOKEN is rotated AND the repository
   # variable `TF_DRIFT_PLAN_ENABLED` is set to `true`, so an invalid token cannot
   # fail a scheduled run. When enabled, a non-empty plan fails the run (alert).
+  # The schedule can never apply: apply jobs require workflow_dispatch + apply.
+  #
+  # PR/manual syntax validation lives in terraform-validate.yml (fmt +
+  # validate -backend=false, no secrets/state).
   schedule:
     - cron: "0 7 * * 1"
   workflow_dispatch:
@@ -58,9 +62,9 @@ jobs:
         id: env
         run: |
           if [[ "${{ github.ref_name }}" == "main" ]]; then
-            echo "name=prod" >> $GITHUB_OUTPUT
+            echo "name=prod" >> "$GITHUB_OUTPUT"
           else
-            echo "name=dev" >> $GITHUB_OUTPUT
+            echo "name=dev" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Terraform fmt
@@ -77,6 +81,10 @@ jobs:
           # SSH allowlist (JSON array of CIDRs). SSH is fail-closed: there is no
           # permissive default in variables.tf, so this must be set for every run.
           ADMIN_IP_RANGES: ${{ secrets.ADMIN_IP_RANGES }}
+          # UDP/51900 WireGuard peer CIDR(s) JSON list. Required for dev drift
+          # parity because the live dev firewall has this rule; [] is only a
+          # safe placeholder for environments without the rule.
+          WIREGUARD_ALLOWED_IPS: ${{ secrets.WIREGUARD_ALLOWED_IPS }}
           # Both sizes are >=2GB: the compose stack reserves ~1.4GB of memory
           # limits, so the old dev default (s-1vcpu-512mb-10gb) was
           # under-provisioned and drifted from dev.tfvars.example
@@ -93,6 +101,7 @@ jobs:
             printf 'cloudflare_zone_id    = "%s"\n' "$CLOUDFLARE_ZONE_ID"
             printf 'cloudflare_zone_id_us = "%s"\n' "$CLOUDFLARE_ZONE_ID_US"
             printf 'admin_ip_ranges       = %s\n' "$ADMIN_IP_RANGES"
+            printf 'wireguard_allowed_ips = %s\n' "${WIREGUARD_ALLOWED_IPS:-[]}"
             printf 'droplet_size          = "%s"\n' "$DROPLET_SIZE"
             printf 'environment           = "%s"\n' "$TF_ENV"
           } > "$TF_ENV.tfvars"
@@ -109,6 +118,22 @@ jobs:
           fi
           if [[ "$ADMIN_IP_RANGES" == *"0.0.0.0/0"* || "$ADMIN_IP_RANGES" == *"::/0"* ]]; then
             echo "::error::secrets.ADMIN_IP_RANGES contains a world-open CIDR (0.0.0.0/0 or ::/0). Restrict SSH to office/VPN ranges before applying."
+            exit 1
+          fi
+
+      # Do not let a dev plan/apply drop the live WireGuard UDP/51900 rule.
+      # The owner must supply the current trusted WAN peer CIDR(s) as JSON.
+      - name: Require WireGuard allowlist for live dev parity
+        if: steps.env.outputs.name == 'dev'
+        env:
+          WIREGUARD_ALLOWED_IPS: ${{ secrets.WIREGUARD_ALLOWED_IPS }}
+        run: |
+          if [[ -z "$WIREGUARD_ALLOWED_IPS" || "$WIREGUARD_ALLOWED_IPS" == "[]" ]]; then
+            echo "::error::secrets.WIREGUARD_ALLOWED_IPS is not set. The live dev firewall has UDP/51900 from the lab/home WAN; set it to the current trusted CIDR JSON list (e.g. [\"203.0.113.0/24\"]) before planning/applying."
+            exit 1
+          fi
+          if [[ "$WIREGUARD_ALLOWED_IPS" == *"0.0.0.0/0"* || "$WIREGUARD_ALLOWED_IPS" == *"::/0"* ]]; then
+            echo "::error::secrets.WIREGUARD_ALLOWED_IPS contains a world-open CIDR (0.0.0.0/0 or ::/0). Restrict it to trusted peer ranges."
             exit 1
           fi
 
@@ -198,7 +223,7 @@ jobs:
 
   terraform-apply-prod:
     needs: [terraform-plan, validate-gate, e2e-gate, migrate-gate]
-    if: ${{ inputs.apply && github.ref_name == 'main' && !failure() && !cancelled() }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && github.ref_name == 'main' && !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: prod-approval
@@ -233,6 +258,7 @@ jobs:
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           TF_VAR_cloudflare_zone_id_us: ${{ secrets.CLOUDFLARE_ZONE_ID_US }}
           TF_VAR_admin_ip_ranges: ${{ secrets.ADMIN_IP_RANGES }}
+          TF_VAR_wireguard_allowed_ips: ${{ secrets.WIREGUARD_ALLOWED_IPS || '[]' }}
           TF_VAR_droplet_size: s-2vcpu-2gb
           TF_VAR_environment: prod
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY_ID }}
@@ -258,12 +284,13 @@ jobs:
           SPACES_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY_ID }}
           SPACES_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_ACCESS_KEY }}
         run: |
-          terraform apply -auto-approve -input=false tfplan
-          echo "droplet_ip=$(terraform output -raw droplet_ip)" >> $GITHUB_OUTPUT
+          # Apply the saved plan file (no -auto-approve; the plan was reviewed in this protected job).
+          terraform apply -input=false tfplan
+          echo "droplet_ip=$(terraform output -raw droplet_ip)" >> "$GITHUB_OUTPUT"
 
   terraform-apply-dev:
     needs: [terraform-plan, validate-gate]
-    if: ${{ inputs.apply && github.ref_name == 'develop' && !failure() && !cancelled() }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && github.ref_name == 'develop' && !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: dev
@@ -297,6 +324,7 @@ jobs:
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           TF_VAR_cloudflare_zone_id_us: ${{ secrets.CLOUDFLARE_ZONE_ID_US }}
           TF_VAR_admin_ip_ranges: ${{ secrets.ADMIN_IP_RANGES }}
+          TF_VAR_wireguard_allowed_ips: ${{ secrets.WIREGUARD_ALLOWED_IPS || '[]' }}
           TF_VAR_droplet_size: s-1vcpu-2gb
           TF_VAR_environment: dev
           AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY_ID }}
@@ -322,5 +350,6 @@ jobs:
           SPACES_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY_ID }}
           SPACES_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_ACCESS_KEY }}
         run: |
-          terraform apply -auto-approve -input=false tfplan
-          echo "droplet_ip=$(terraform output -raw droplet_ip)" >> $GITHUB_OUTPUT
+          # Apply the saved plan file (no -auto-approve; the plan was reviewed in this protected job).
+          terraform apply -input=false tfplan
+          echo "droplet_ip=$(terraform output -raw droplet_ip)" >> "$GITHUB_OUTPUT"

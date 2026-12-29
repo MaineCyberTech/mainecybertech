@@ -7,6 +7,11 @@ resource "digitalocean_firewall" "web" {
 
   lifecycle {
     prevent_destroy = true
+
+    precondition {
+      condition     = var.environment != "dev" || length(var.wireguard_allowed_ips) > 0
+      error_message = "wireguard_allowed_ips must be set for dev so the live WireGuard UDP/51900 rule is preserved."
+    }
   }
 
   # SSH is restricted to admin_ip_ranges, which is REQUIRED (no default) so it
@@ -25,6 +30,19 @@ resource "digitalocean_firewall" "web" {
     protocol         = "tcp"
     port_range       = "22"
     source_addresses = var.admin_ip_ranges
+  }
+
+  # WireGuard endpoint on UDP/51900. The live dev firewall has this rule from
+  # the lab/home WAN; it was missing from the model and a plan would otherwise
+  # remove it. Source ranges are explicit trusted CIDRs (never world-open);
+  # an empty list omits the rule.
+  dynamic "inbound_rule" {
+    for_each = length(var.wireguard_allowed_ips) > 0 ? [1] : []
+    content {
+      protocol         = "udp"
+      port_range       = "51900"
+      source_addresses = var.wireguard_allowed_ips
+    }
   }
 
   inbound_rule {

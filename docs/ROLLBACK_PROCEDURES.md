@@ -243,7 +243,11 @@ storage recovery remains open until the prod portal and backup secrets exist.
 
 `terraform-do.yml` is **manual-dispatch only** — there are no push/PR triggers
 (by design; see the header in `.github/workflows/terraform-do.yml`), so a push
-neither plans nor applies anything.
+neither plans nor applies anything. A manual dispatch plans read-only by
+default; apply requires the explicit `apply` input and the protected
+`prod-approval`/`dev` environment. Do **not** dispatch apply while the known
+state-bucket, secret, SSH/UFW, `.com` DNS, or WireGuard drift blockers in
+`infra/terraform/README.md` remain unresolved.
 
 ```bash
 # On your local machine
@@ -291,9 +295,15 @@ State is stored in DO Spaces (S3-compatible). The names come from
 | dev         | `portal-terraform-state-development` | `digitalocean/dev/terraform.tfstate`  |
 | prod        | `portal-terraform-state-production`  | `digitalocean/prod/terraform.tfstate` |
 
-Versioning is enforced by Terraform (`digitalocean_spaces_bucket.terraform_state`
-in `state-bucket.tf`, DR-P2-005), so every state write keeps a previous object
-version — including the `terraform.tfstate.tflock` lock object (`use_lockfile`).
+Versioning is **declared** by Terraform
+(`digitalocean_spaces_bucket.terraform_state` in `state-bucket.tf`, DR-P2-005)
+and intended to cover both state and the `terraform.tfstate.tflock` lock object
+(`use_lockfile`), but the declaration/import has **not been verified live**.
+The latest Spaces inventory did not list `portal-terraform-state-production`, so
+confirm the prod bucket exists and that both buckets have versioning enabled
+with a read-only `list-object-versions` check **before** relying on restore or
+running any apply. If no versions exist, stop: state protection is a blocker,
+not a solved problem.
 
 The scripted procedure (DR-P3-005 / IR-P3-001) wraps the `aws s3api` calls and
 refuses to overwrite the live state object without an explicit confirmation:
@@ -317,10 +327,12 @@ terraform plan -var-file=<your-tfvars>
 ```
 
 The list/scratch/restore behavior and the `--yes` guard are tested in CI
-(`scripts/ci/test-terraform-state-restore.sh`). The live DO Spaces drill is
-still an operator action: record it in
-[`PLATFORM_FAILURE_RUNBOOKS.md`](PLATFORM_FAILURE_RUNBOOKS.md) §6 before
-claiming this path is verified.
+(`scripts/ci/test-terraform-state-restore.sh`). That stub test does not prove
+live versioning. The live DO Spaces drill is still an operator action: record it
+in [`PLATFORM_FAILURE_RUNBOOKS.md`](PLATFORM_FAILURE_RUNBOOKS.md) §6 before
+claiming this path is verified. Restore is itself a state change: take a fresh
+read-only backup/version reference and confirm the restored object with a
+plan-only run before any apply.
 
 ### Resources with `prevent_destroy`
 
