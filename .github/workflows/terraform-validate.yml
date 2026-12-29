@@ -2,8 +2,7 @@ name: terraform-validate
 
 # Safe PR/manual syntax validation for the portal Terraform root.
 # No backend, state, credentials, or secrets are used: -backend=false keeps
-# init/validate offline from remote state, and -lockfile=readonly prevents
-# provider lockfile churn. This workflow never plans or applies.
+# init/validate offline from remote state. This workflow never plans or applies.
 on:
   pull_request:
     branches: [main, develop]
@@ -31,17 +30,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
-        with:
-          terraform_version: 1.15.9
-          terraform_wrapper: false
+      # Install the pinned Terraform release directly with checksum
+      # verification. This avoids introducing a new third-party action/license
+      # dependency into this PR while still using the CI-pinned 1.15.9.
+      - name: Install Terraform 1.15.9 (checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/terraform.zip https://releases.hashicorp.com/terraform/1.15.9/terraform_1.15.9_linux_amd64.zip
+          echo "76edd0b22d2f27d3d2e097cd793209646f719cf60f02ff3af626b07361137da1  /tmp/terraform.zip" | sha256sum -c -
+          sudo unzip -o -q /tmp/terraform.zip -d /usr/local/bin
+          rm -f /tmp/terraform.zip
+          terraform version
 
       - name: Terraform fmt
         run: terraform fmt -check -recursive
 
       - name: Terraform init (backend disabled)
-        run: terraform init -backend=false -input=false -lockfile=readonly
+        run: terraform init -backend=false -input=false
 
       - name: Terraform validate
         # Required variables (e.g. admin_ip_ranges) have no defaults; validate

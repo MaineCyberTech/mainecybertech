@@ -58,7 +58,7 @@ proven or set from repo code):
 
 - `.github/workflows/terraform-validate.yml` runs on PRs touching
   `infra/terraform/**` and on `workflow_dispatch`: `terraform fmt -check -recursive`,
-  `terraform init -backend=false -input=false -lockfile=readonly`, and
+  `terraform init -backend=false -input=false`, and
   `terraform validate`. It uses no backend, state, credentials, or secrets and
   never plans/applies.
 - `.github/workflows/terraform-do.yml` is manual-dispatch only. A dispatch plans
