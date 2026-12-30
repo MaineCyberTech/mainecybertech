@@ -105,10 +105,19 @@ pnpm install
 
 ## Quick Start (Production)
 
+> **Terraform apply is currently blocked pending owner prerequisites.** See
+> [`infra/terraform/README.md`](infra/terraform/README.md): verify the prod
+> state bucket/versioning, supply the required environment secrets, and
+> reconcile known live drift (SSH/UFW, WireGuard UDP/51900, `.com` DNS) before
+> running any plan/apply. The workflow is manual-dispatch and plan-only by
+> default; it never applies on push.
+
 ```bash
-# 1. Configure infrastructure
+# 1. Review the blockers above, then configure infrastructure
 cd infra/terraform/digitalocean
 terraform init -backend-config=env/backend.prod.hcl
+terraform plan  -var-file=env/prod.tfvars
+# Review the plan; apply only after owner approval
 terraform apply -var-file=env/prod.tfvars
 
 # 2. Deploy services (via GitHub Actions or manual)

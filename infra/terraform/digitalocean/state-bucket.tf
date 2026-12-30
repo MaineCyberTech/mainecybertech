@@ -5,8 +5,11 @@
 # so a corrupted or overwritten state object had no previous version to
 # restore.
 #
-# The bucket already exists (it is this configuration's own S3 backend), so the
-# import block imports it on the next plan/apply instead of trying to create it.
+# The bucket is expected to exist (it is this configuration's own S3 backend),
+# so the import block imports it on the next plan/apply instead of trying to
+# create it. SAFETY: verify the bucket exists and inspect versioning with a
+# read-only Spaces key before running plan/apply; the production bucket is not
+# confirmed in the latest inventory and this import has not been applied yet.
 # DigitalOcean supports enabling versioning on an existing Spaces bucket via
 # the S3 API, which is what the provider's `versioning` block issues.
 #

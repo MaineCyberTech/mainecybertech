@@ -90,3 +90,22 @@ variable "admin_ip_ranges" {
     error_message = "admin_ip_ranges must contain at least one CIDR; SSH cannot be fail-open."
   }
 }
+
+variable "wireguard_allowed_ips" {
+  # The live dev firewall has a WireGuard UDP/51900 rule sourced from the lab/
+  # home WAN that was never modeled in Terraform. Keep it explicit so a plan
+  # does not silently drop the live rule, while refusing to make it world-open.
+  # Supply the current peer CIDR(s) as a JSON list through tfvars or the
+  # WIREGUARD_ALLOWED_IPS GitHub secret. Empty list omits the rule.
+  description = "Source CIDRs allowed to reach the WireGuard endpoint on UDP/51900. Empty omits the rule for environments without it; dev requires it to preserve the live rule. Never use 0.0.0.0/0 or ::/0."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for cidr in var.wireguard_allowed_ips :
+      trimspace(cidr) != "" && !contains(["0.0.0.0/0", "::/0"], trimspace(cidr))
+    ])
+    error_message = "wireguard_allowed_ips must contain non-empty trusted CIDRs; 0.0.0.0/0 and ::/0 are not allowed."
+  }
+}

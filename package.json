@@ -82,7 +82,10 @@
       "baseline-browser-mapping": ">=2.11.0",
       "qs": ">=6.16.0",
       "webpack": "5.101.2",
-      "body-parser@2.3.0": "2.4.0"
+      "body-parser@2.3.0": "2.4.0",
+      "cross-spawn@7": "7.1.2",
+      "ws@7": "7.5.16",
+      "ws@8": "8.23.4"
     },
     "packageExtensions": {
       "@storybook/nextjs": {
